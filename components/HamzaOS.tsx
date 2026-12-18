@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Window, { WindowState } from "./Window";
 import Terminal from "./Terminal";
@@ -39,6 +40,8 @@ export default function HamzaOS() {
   const [clock, setClock] = useState("");
   const [filter, setFilter] = useState<"All" | ProjectCategory>("All");
   const [copied, setCopied] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  useEffect(()=>{const mq=window.matchMedia("(prefers-reduced-motion: reduce)"); setReducedMotion(mq.matches); const fn=(e:MediaQueryListEvent)=>setReducedMotion(e.matches); mq.addEventListener("change",fn); return ()=>mq.removeEventListener("change",fn);},[]);
   const zTop = useRef(10);
 
   useEffect(() => {
@@ -96,11 +99,18 @@ export default function HamzaOS() {
   const content: Record<string, React.ReactNode> = {
     about: (
       <div className="space-y-4">
-        <div>
-          <p className="text-sm font-medium text-emerald-300">● {profile.availability}</p>
-          <h1 className="mt-1 text-4xl font-bold tracking-tight text-white">{profile.name}</h1>
-          <p className="mt-1 text-lg text-white/80">{profile.role}</p>
-          <p className="text-sm text-white/50">{profile.location}</p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div className="flex shrink-0 gap-3">
+            <Image src="/hamza.webp" alt="Portrait of Hamza Hamal" width={160} height={240} priority className="h-44 w-28 rounded-2xl object-cover sm:h-52 sm:w-36" />
+            <video src="/hamza.mp4" poster="/hamza-poster.webp" muted loop playsInline autoPlay={!reducedMotion} preload="metadata" aria-label="Short video of Hamza Hamal" className="hidden h-44 w-28 rounded-2xl object-cover sm:block sm:h-52 sm:w-36" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-medium text-emerald-300">● {profile.availability}</p>
+            <h1 className="mt-1 text-4xl font-bold tracking-tight text-white">{profile.name}</h1>
+            <p className="mt-1 text-lg text-white/80">{profile.role}</p>
+            <p className="text-sm text-white/50">{profile.location}</p>
+            <video src="/hamza.mp4" poster="/hamza-poster.webp" muted loop playsInline autoPlay={!reducedMotion} preload="none" controls aria-label="Short video of Hamza Hamal" className="mt-3 h-44 w-28 rounded-2xl object-cover sm:hidden" />
+          </div>
         </div>
         <p className="leading-relaxed text-white/75">{profile.summary}</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -203,6 +213,7 @@ export default function HamzaOS() {
   if (!booted) {
     return (
       <main className="flex min-h-dvh flex-col items-center justify-center bg-black px-6 font-mono text-green-300">
+        <Image src="/hamza-logo.png" alt="Hamza Hamal logo" width={96} height={96} priority className="mb-8 h-24 w-24 object-contain" />
         <div className="w-full max-w-lg space-y-1.5 text-sm sm:text-base" aria-live="polite">
           {BOOT_LINES.slice(0, bootStep).map((l) => <p key={l}>{l}</p>)}
           <p className="animate-pulse">▊</p>
@@ -219,7 +230,7 @@ export default function HamzaOS() {
       {/* Menu bar */}
       <header className="os-menubar">
         <div className="flex items-center gap-4">
-          <span className="font-bold text-white"> HamzaOS</span>
+          <span className="flex items-center gap-2 font-bold text-white"><Image src="/hamza-logo.webp" alt="Hamza Hamal logo" width={24} height={24} className="h-6 w-6 rounded-md object-contain" /> HamzaOS</span>
           {APPS.map((a) => (
             <button key={a.id} onClick={() => openApp(a.id)} className="hidden text-white/75 hover:text-white sm:block">
               {a.title}
